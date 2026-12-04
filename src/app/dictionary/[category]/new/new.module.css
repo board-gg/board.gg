@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 9px 20px 0;
+  padding: 9px 20px 150px;
 }
 
 /* 공통 56px 필드 카드 */
@@ -31,16 +31,13 @@
   color: #000000;
   outline: none;
   appearance: none;
+  text-align: left;
+  cursor: pointer;
 }
 
 .field::placeholder {
   color: var(--gray);
   font-weight: 500;
-}
-
-.select {
-  cursor: pointer;
-  background-image: none;
 }
 
 /* 영상 업로드 */
@@ -116,16 +113,101 @@
   pointer-events: none;
 }
 
-/* 하단 액션 버튼 */
+/* 하단 액션 버튼 — 바텀바 바로 위 오른쪽 정렬 고정 */
 .actions {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 80px;
+  position: fixed;
+  right: 18px;
+  bottom: 63px;
   display: flex;
-  justify-content: center;
   gap: 8px;
-  z-index: 10;
+  z-index: 25;
+}
+
+/* 종류 선택 바텀시트 */
+.sheetBackdrop {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 393px;
+  background: rgba(0, 8, 25, 0.5);
+  z-index: 40;
+  animation: fade-in 0.18s ease-out both;
+}
+
+.sheet {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 393px;
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  padding: 20px 16px 24px;
+  z-index: 41;
+  animation: sheet-up 0.22s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.sheetTitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  padding: 0 4px 12px;
+}
+
+.sheetList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.sheetItem {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  flex-shrink: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 0 14px 0 22px;
+  text-align: left;
+}
+
+.sheetItemName {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: #000000;
+  margin-right: auto;
+}
+
+.sheetItemActive {
+  border-color: var(--blue);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translate(-50%, 40px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .backButton,

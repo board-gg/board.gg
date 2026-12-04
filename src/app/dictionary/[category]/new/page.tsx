@@ -2,11 +2,12 @@
 
 import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, getCategory } from "@/lib/categories";
 import { createSkill } from "@/lib/skills";
 import { isVideoTooLarge, uploadVideo } from "@/lib/cloudinary";
 import { navigateWithFade } from "@/lib/transition";
 import ScreenHeader from "@/components/ScreenHeader";
+import StarRating from "@/components/StarRating";
 import styles from "./new.module.css";
 
 const MAX_TEXT = 500;
@@ -17,7 +18,10 @@ export default function NewSkillPage() {
   const params = useParams<{ category: string }>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [categoryId, setCategoryId] = useState(params?.category ?? CATEGORIES[0].id);
+  const [categoryId, setCategoryId] = useState(
+    getCategory(params?.category)?.id ?? CATEGORIES[0].id
+  );
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [titleKr, setTitleKr] = useState("");
   const [titleEn, setTitleEn] = useState("");
   const [provider, setProvider] = useState("");
@@ -72,21 +76,15 @@ export default function NewSkillPage() {
       </ScreenHeader>
 
       <div className={styles.form}>
-        {/* 카테고리 선택 */}
-        <div className={styles.field}>
-          <select
-            className={styles.select}
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            aria-label="카테고리"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.kr}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* 카테고리 선택 — 탭하면 바텀시트 피커 */}
+        <button
+          type="button"
+          className={styles.field}
+          onClick={() => setPickerOpen(true)}
+          aria-label="카테고리 선택"
+        >
+          {getCategory(categoryId)?.kr ?? "종류를 선택해주세요"}
+        </button>
 
         <input
           className={styles.field}
@@ -176,6 +174,36 @@ export default function NewSkillPage() {
             : "완료하기"}
         </button>
       </div>
+
+      {/* 종류 선택 바텀시트 */}
+      {pickerOpen && (
+        <div className={styles.sheetBackdrop} onClick={() => setPickerOpen(false)}>
+          <div
+            className={styles.sheet}
+            role="dialog"
+            aria-label="종류 선택"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className={styles.sheetTitle}>종류 선택</p>
+            <div className={styles.sheetList}>
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`${styles.sheetItem} ${c.id === categoryId ? styles.sheetItemActive : ""}`}
+                  onClick={() => {
+                    setCategoryId(c.id);
+                    setPickerOpen(false);
+                  }}
+                >
+                  <span className={styles.sheetItemName}>{c.kr}</span>
+                  <StarRating level={c.level} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
