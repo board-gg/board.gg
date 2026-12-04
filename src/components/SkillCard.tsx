@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { Skill } from "@/lib/skills";
+import TransitionLink from "./TransitionLink";
 import StarRating from "./StarRating";
 import styles from "./SkillCard.module.css";
 
@@ -13,12 +13,12 @@ export default function SkillCard({
   level: number;
 }) {
   return (
-    <Link href={`/skill/${skill.id}`} className={styles.card}>
+    <TransitionLink href={`/skill/${skill.id}`} className={styles.card}>
       <span className={styles.names}>
         <span className={styles.kr}>{skill.titleKr}</span>
         {skill.titleEn ? <span className={styles.en}>{skill.titleEn}</span> : null}
       </span>
       <StarRating level={level} />
-    </Link>
+    </TransitionLink>
   );
 }

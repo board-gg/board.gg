@@ -76,3 +76,27 @@ button {
     box-shadow: 0 0 48px rgba(0, 0, 0, 0.6);
   }
 }
+
+/* 라우트 전환 페이드 */
+.app-shell.page-enter {
+  animation: page-in 0.26s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.app-shell.page-exit {
+  opacity: 0;
+  transform: translateY(8px) scale(0.99);
+  transition:
+    opacity 0.16s ease-in,
+    transform 0.16s ease-in;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

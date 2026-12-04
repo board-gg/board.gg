@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import PageTransition from "@/components/PageTransition";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,10 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body>
-        <div className="app-shell">{children}</div>
+        <div className="app-shell">
+          <PageTransition />
+          {children}
+        </div>
       </body>
     </html>
   );

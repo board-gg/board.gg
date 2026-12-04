@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { MouseEventHandler, ReactNode } from "react";
+import TransitionLink from "./TransitionLink";
 import styles from "./PillButton.module.css";
 
 type Props = {
@@ -14,9 +14,9 @@ export default function PillButton({ href, onClick, children, className }: Props
   const cls = className ? `${styles.pill} ${className}` : styles.pill;
   if (href) {
     return (
-      <Link href={href} className={cls}>
+      <TransitionLink href={href} className={cls}>
         {children}
-      </Link>
+      </TransitionLink>
     );
   }
   return (
