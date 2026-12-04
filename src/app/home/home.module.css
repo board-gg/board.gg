@@ -1,0 +1,99 @@
+.page {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000000;
+}
+
+.feed {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.feed::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  position: relative;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  background: #000000;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 영상이 없는 시드 데이터용 — 야간 주행 느낌의 폴백 배경 */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #2b3140 0%, #171c2b 45%, #0a0e1a 100%);
+}
+
+.info {
+  position: absolute;
+  left: 25px;
+  right: 18px;
+  bottom: 80px;
+  z-index: 10;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.info a {
+  pointer-events: auto;
+}
+
+.category {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.7px;
+  margin-bottom: 4px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+
+.provider {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+}
+
+.more {
+  flex-shrink: 0;
+}
+
+.empty {
+  height: 100dvh;
+  background: linear-gradient(180deg, #2b3140 0%, #0a0e1a 100%);
+}
