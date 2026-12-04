@@ -1,0 +1,156 @@
+import { supabase } from "./supabase";
+import type { Category } from "./categories";
+
+export type Skill = {
+  id: string;
+  categoryId: string;
+  titleKr: string;
+  titleEn: string;
+  provider: string;
+  description: string;
+  tip: string;
+  videoUrl: string | null;
+};
+
+export type SkillInput = Omit<Skill, "id" | "videoUrl"> & { videoUrl?: string | null };
+
+/* ------------------------------------------------------------------ */
+/* 시드 데이터 (디자인 시안 기준) — Supabase 실패/미설정 시 폴백        */
+/* ------------------------------------------------------------------ */
+
+const SEED: Skill[] = [
+  {
+    id: "seed-pivot",
+    categoryId: "beginner-trick",
+    titleKr: "피봇",
+    titleEn: "PIVOT",
+    provider: "김태현",
+    description:
+      "피봇은 몸이 180도 보드도 180도가 도는 트릭이며 가장 기본이 되는 트릭입니다.\n축이되는 앞발을 기준으로 회전하며 빠르게 익힐수있습니다.",
+    tip: "피봇은 익숙해지면 매우 간단한 트릭이지만 첫 연습만큼 힘들기에 과정이 중요합니다.\n앞발에 힘을주어 뒷바퀴가 뜨는 연습을 진행하고 익숙해지면 몸을 돌리는 연습으로 처음부터 180도가 아닌 5번,4번,3번에 나누는 식으로 점진적으로 연습하시면 됩니다.",
+    videoUrl: null,
+  },
+  {
+    id: "seed-airo-grab",
+    categoryId: "beginner-trick",
+    titleKr: "에어로그랩",
+    titleEn: "AIRO GRAB",
+    provider: "김태현",
+    description:
+      "에어로그랩은 가장 기본적인 그랩 트릭입니다.\n뒷발 쪽 보드를 손으로 잡고 공중에서 균형을 잡는 것이 핵심입니다.",
+    tip: "처음에는 정지 상태에서 보드를 잡는 동작만 연습하고, 익숙해지면 작은 모금절차 없이 살짝 뛰면서 잡아보세요.\n무리하게 높이 뛰기보다 잡는 동작을 먼저 안정화하는 것이 중요합니다.",
+    videoUrl: null,
+  },
+  {
+    id: "seed-ghost-rider",
+    categoryId: "beginner-trick",
+    titleKr: "고스트라이더",
+    titleEn: "GHOST RIDER",
+    provider: "김태현",
+    description:
+      "고스트라이더는 타는 사람 없이 보드만 미끄러지듯 나아가는 트릭입니다.\n보드에 옅은 힘을 주어 일정한 방향으로 밀어주는 감각이 필요합니다.",
+    tip: "보드가 흐트러지지 않게 평평한 바닥에서 연습하세요.\n처음엔 짧은 거리부터 시작해 점점 거리를 늘려가면 빠르게 익힐 수 있습니다.",
+    videoUrl: null,
+  },
+  {
+    id: "seed-body-varial",
+    categoryId: "beginner-trick",
+    titleKr: "바디베리얼",
+    titleEn: "BODY VARIAL",
+    provider: "김태현",
+    description:
+      "바디베리얼은 보드는 제자리에 두고 몸만 180도 돌아 서는 트릭입니다.\n상하체의 회전 균형을 익히기 좋은 기본기입니다.",
+    tip: "시선을 회전 방향으로 먼저 돌리면 몸이 자연스럽게 따라옵니다.\n천천히 90도씩 나눠서 돌고, 익숙해지면 한 번에 180도로 연결해 보세요.",
+    videoUrl: null,
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* 세션 내 로컬 캐시 — Supabase 미연결 상태에서도 추가한 스킬이 보임    */
+/* ------------------------------------------------------------------ */
+
+const localSkills: Skill[] = [];
+
+function rowToSkill(row: Record<string, unknown>): Skill {
+  return {
+    id: String(row.id),
+    categoryId: String(row.category),
+    titleKr: String(row.title_kr ?? ""),
+    titleEn: String(row.title_en ?? ""),
+    provider: String(row.provider ?? ""),
+    description: String(row.description ?? ""),
+    tip: String(row.tip ?? ""),
+    videoUrl: row.video_url ? String(row.video_url) : null,
+  };
+}
+
+function skillToRow(skill: SkillInput) {
+  return {
+    category: skill.categoryId,
+    title_kr: skill.titleKr,
+    title_en: skill.titleEn,
+    provider: skill.provider,
+    description: skill.description,
+    tip: skill.tip,
+    video_url: skill.videoUrl ?? null,
+  };
+}
+
+/** 카테고리별 스킬 목록 (categoryId 생략 시 전체 — 홈 피드용) */
+export async function listSkills(categoryId?: string): Promise<Skill[]> {
+  let remote: Skill[] | null = null;
+  try {
+    let query = supabase.from("skills").select("*").order("created_at", { ascending: false });
+    if (categoryId) query = query.eq("category", categoryId);
+    const { data, error } = await query;
+    if (error) throw error;
+    remote = (data ?? []).map(rowToSkill);
+  } catch {
+    remote = null; // 폴백: 시드 + 로컬
+  }
+
+  if (remote) {
+    const locals = localSkills.filter((s) => !categoryId || s.categoryId === categoryId);
+    return [...locals, ...remote];
+  }
+
+  const base = categoryId ? SEED.filter((s) => s.categoryId === categoryId) : SEED;
+  const locals = localSkills.filter((s) => !categoryId || s.categoryId === categoryId);
+  return [...locals, ...base];
+}
+
+export async function getSkill(id: string): Promise<Skill | null> {
+  const local = localSkills.find((s) => s.id === id);
+  if (local) return local;
+
+  try {
+    const { data, error } = await supabase.from("skills").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    if (data) return rowToSkill(data);
+  } catch {
+    // 폴백으로 진행
+  }
+  return SEED.find((s) => s.id === id) ?? null;
+}
+
+/** 스킬 추가 — 항상 로컬 캐시에 먼저 반영, Supabase 저장은 별도 시도 */
+export async function createSkill(input: SkillInput): Promise<Skill> {
+  const skill: Skill = { ...input, id: `local-${Date.now()}`, videoUrl: input.videoUrl ?? null };
+  localSkills.unshift(skill);
+
+  try {
+    const { data, error } = await supabase.from("skills").insert(skillToRow(input)).select().single();
+    if (error) throw error;
+    if (data) {
+      const saved = rowToSkill(data);
+      const idx = localSkills.findIndex((s) => s.id === skill.id);
+      if (idx >= 0) localSkills[idx] = saved;
+      return saved;
+    }
+  } catch {
+    // 오프라인/테이블 없음 → 로컬 캐시로만 유지
+  }
+  return skill;
+}
+
+export type { Category };
