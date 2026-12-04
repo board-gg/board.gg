@@ -203,6 +203,19 @@ export async function listTricksByCategory(categoryId: string): Promise<Trick[]>
   return merged.sort((a, b) => a.titleKr.localeCompare(b.titleKr, "ko"));
 }
 
+/** 전체 트릭 목록 — 카테고리별 개수 집계 등에 사용 */
+export async function listTricks(): Promise<Trick[]> {
+  let remote: Trick[] = [];
+  try {
+    const snap = await getDocs(collection(db, "skills"));
+    remote = snap.docs.map(snapToTrick);
+  } catch {
+    remote = [];
+  }
+  const remoteIds = new Set(remote.map((t) => t.id));
+  return [...localTricks.filter((t) => !remoteIds.has(t.id)), ...remote];
+}
+
 /** 트릭의 기여 영상 목록 — 최초(가장 오래된) 영상이 앞에 온다 */
 export async function listVideosByTrick(trickId: string): Promise<Video[]> {
   let remote: Video[] = [];

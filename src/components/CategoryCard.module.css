@@ -9,10 +9,26 @@
   padding: 0 14px 0 22px;
 }
 
+.nameWrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-right: auto;
+  min-width: 0;
+}
+
 .name {
   font-family: "Inter", sans-serif;
   font-weight: 500;
   font-size: 14px;
   color: #000000;
-  margin-right: auto;
+  white-space: nowrap;
+}
+
+.count {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--gray);
+  white-space: nowrap;
 }
