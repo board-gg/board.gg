@@ -10,14 +10,3 @@
   padding-top: 18px;
   height: 41px;
 }
-
-.title {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text);
-  letter-spacing: -0.2px;
-}
-
-.right {
-  margin-left: auto;
-}

@@ -98,25 +98,20 @@ function skillToRow(skill: SkillInput) {
 
 /** 카테고리별 스킬 목록 (categoryId 생략 시 전체 — 홈 피드용) */
 export async function listSkills(categoryId?: string): Promise<Skill[]> {
-  let remote: Skill[] | null = null;
+  const locals = localSkills.filter((s) => !categoryId || s.categoryId === categoryId);
+  const seed = categoryId ? SEED.filter((s) => s.categoryId === categoryId) : SEED;
+
   try {
     let query = supabase.from("skills").select("*").order("created_at", { ascending: false });
     if (categoryId) query = query.eq("category", categoryId);
     const { data, error } = await query;
     if (error) throw error;
-    remote = (data ?? []).map(rowToSkill);
+    const remote = (data ?? []).map(rowToSkill);
+    // 테이블이 비어 있으면 시드로 대체 — MVP 데모가 항상 동작하도록
+    return [...locals, ...(remote.length > 0 ? remote : seed)];
   } catch {
-    remote = null; // 폴백: 시드 + 로컬
+    return [...locals, ...seed];
   }
-
-  if (remote) {
-    const locals = localSkills.filter((s) => !categoryId || s.categoryId === categoryId);
-    return [...locals, ...remote];
-  }
-
-  const base = categoryId ? SEED.filter((s) => s.categoryId === categoryId) : SEED;
-  const locals = localSkills.filter((s) => !categoryId || s.categoryId === categoryId);
-  return [...locals, ...base];
 }
 
 export async function getSkill(id: string): Promise<Skill | null> {
