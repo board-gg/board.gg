@@ -224,19 +224,32 @@ export async function addVideoContribution(input: ContributionInput): Promise<Vi
   return addVideoDoc(input);
 }
 
+/** 트릭 이름 중복 비교용 정규화 — 모든 공백 제거 + 소문자 통일 */
+export function normalizeTrickTitle(title: string): string {
+  return title.replace(/\s+/g, "").toLowerCase();
+}
+
 /**
  * 스킬 추가 — 같은 카테고리에 같은 이름의 트릭이 이미 있으면 영상만 기여하고,
  * 없으면 트릭(설명=최초 기여자)과 첫 영상을 함께 만든다.
+ * 이름 비교는 공백을 전부 제거한 정규화 값으로 한다 ("피 봇" = "피봇").
  */
 export async function createTrickContribution(
   input: TrickInput
 ): Promise<{ trickId: string; contributed: boolean }> {
+  const normalized = normalizeTrickTitle(input.titleKr);
+  const isDup = (t: Trick) =>
+    t.categoryId === input.categoryId && normalizeTrickTitle(t.titleKr) === normalized;
+
   let existing: Trick | null = null;
   try {
-    const snap = await getDocs(query(collection(db, "skills"), where("titleKr", "==", input.titleKr)));
-    existing = snap.docs.map(snapToTrick).find((t) => t.categoryId === input.categoryId) ?? null;
+    const snap = await getDocs(
+      query(collection(db, "skills"), where("category", "==", input.categoryId))
+    );
+    existing =
+      [...snap.docs.map(snapToTrick), ...localTricks].find(isDup) ?? null;
   } catch {
-    existing = null;
+    existing = localTricks.find(isDup) ?? null;
   }
 
   if (existing) {
