@@ -1,6 +1,6 @@
 .page {
   position: relative;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
   background: #000000;
 }

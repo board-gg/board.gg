@@ -4,6 +4,7 @@
   padding: 24px 20px 0;
   height: 47px;
   border-bottom: 1px solid var(--row-border);
+  flex-shrink: 0;
 }
 
 .tight {

@@ -65,10 +65,27 @@ button {
   position: relative;
   width: 100%;
   max-width: 393px;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   margin: 0 auto;
   background: #ffffff;
   overflow: hidden;
+  /* fixed 요소(네비·버튼·시트)의 기준을 뷰포트가 아닌 앱 셸로 잡는다 */
+  transform: translateZ(0);
+}
+
+.page-area {
+  height: 100%;
+}
+
+/* 앱 셸 내부 스크롤바 숨김 — 앱 같은 화면 */
+.app-shell * {
+  scrollbar-width: none;
+}
+
+.app-shell *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 @media (min-width: 480px) {

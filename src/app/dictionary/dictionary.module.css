@@ -1,6 +1,8 @@
 .page {
   position: relative;
-  min-height: 100dvh;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #ffffff;
 }
 
