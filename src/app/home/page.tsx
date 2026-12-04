@@ -20,7 +20,12 @@ export default function HomePage() {
         {skills.map((skill) => (
           <FeedItem key={skill.id} skill={skill} />
         ))}
-        {skills.length === 0 && <div className={styles.empty} />}
+        {skills.length === 0 && (
+          <div className={styles.empty}>
+            <p className={styles.emptyTitle}>아직 등록된 스킬이 없어요</p>
+            <p className={styles.emptyHint}>사전에서 스킬을 추가해주세요</p>
+          </div>
+        )}
       </div>
     </div>
   );
