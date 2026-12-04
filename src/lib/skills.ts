@@ -96,25 +96,54 @@ function skillToRow(skill: SkillInput) {
   };
 }
 
-/** 카테고리별 스킬 목록 (categoryId 생략 시 전체 — 홈 피드용) */
-export async function listSkills(categoryId?: string): Promise<Skill[]> {
-  const locals = localSkills.filter((s) => !categoryId || s.categoryId === categoryId);
-  const seed = categoryId ? SEED.filter((s) => s.categoryId === categoryId) : SEED;
+/* ------------------------------------------------------------------ */
+/* 전체 스킬 캐시 — 랜딩에서 미리 불러 홈/사전이 즉시 렌더링되도록      */
+/* ------------------------------------------------------------------ */
 
+let allCache: Skill[] | null = null;
+let inflight: Promise<Skill[]> | null = null;
+
+async function fetchAll(): Promise<Skill[]> {
+  let base: Skill[];
   try {
-    let query = supabase.from("skills").select("*").order("created_at", { ascending: false });
-    if (categoryId) query = query.eq("category", categoryId);
-    const { data, error } = await query;
+    const { data, error } = await supabase
+      .from("skills")
+      .select("*")
+      .order("created_at", { ascending: false });
     if (error) throw error;
     const remote = (data ?? []).map(rowToSkill);
     // 테이블이 비어 있으면 시드로 대체 — MVP 데모가 항상 동작하도록
-    return [...locals, ...(remote.length > 0 ? remote : seed)];
+    base = remote.length > 0 ? remote : SEED;
   } catch {
-    return [...locals, ...seed];
+    base = SEED;
   }
+  // 아직 저장되지 않은 로컬 추가분을 앞에 붙임 (중복 방지)
+  const baseIds = new Set(base.map((s) => s.id));
+  return [...localSkills.filter((s) => !baseIds.has(s.id)), ...base];
+}
+
+/** 홈 피드 데이터를 불러온다 (호출 간 캐시/중복 요청 공유) */
+export function loadFeed(): Promise<Skill[]> {
+  if (!inflight) {
+    inflight = fetchAll().then((all) => {
+      allCache = all;
+      return all;
+    });
+  }
+  return inflight;
+}
+
+/** 카테고리별 스킬 목록 (categoryId 생략 시 전체) */
+export async function listSkills(categoryId?: string): Promise<Skill[]> {
+  const all = allCache ?? (await loadFeed());
+  return all.filter((s) => !categoryId || s.categoryId === categoryId);
 }
 
 export async function getSkill(id: string): Promise<Skill | null> {
+  if (allCache) {
+    return allCache.find((s) => s.id === id) ?? null;
+  }
+
   const local = localSkills.find((s) => s.id === id);
   if (local) return local;
 
@@ -130,22 +159,28 @@ export async function getSkill(id: string): Promise<Skill | null> {
 
 /** 스킬 추가 — 항상 로컬 캐시에 먼저 반영, Supabase 저장은 별도 시도 */
 export async function createSkill(input: SkillInput): Promise<Skill> {
-  const skill: Skill = { ...input, id: `local-${Date.now()}`, videoUrl: input.videoUrl ?? null };
-  localSkills.unshift(skill);
+  const temp: Skill = { ...input, id: `local-${Date.now()}`, videoUrl: input.videoUrl ?? null };
+  localSkills.unshift(temp);
 
+  let final = temp;
   try {
     const { data, error } = await supabase.from("skills").insert(skillToRow(input)).select().single();
     if (error) throw error;
     if (data) {
       const saved = rowToSkill(data);
-      const idx = localSkills.findIndex((s) => s.id === skill.id);
+      const idx = localSkills.findIndex((s) => s.id === temp.id);
       if (idx >= 0) localSkills[idx] = saved;
-      return saved;
+      final = saved;
     }
   } catch {
     // 오프라인/테이블 없음 → 로컬 캐시로만 유지
   }
-  return skill;
+
+  // 초기 로드가 진행 중이면 완료를 기다린 뒤 캐시에 반영
+  if (inflight) await inflight.catch(() => {});
+  if (allCache) allCache = [final, ...allCache.filter((s) => s.id !== temp.id)];
+
+  return final;
 }
 
 export type { Category };

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
 import { createSkill } from "@/lib/skills";
+import { navigateWithFade } from "@/lib/transition";
 import BottomNav from "@/components/BottomNav";
 import ScreenHeader from "@/components/ScreenHeader";
 import styles from "./new.module.css";
@@ -47,7 +48,7 @@ export default function NewSkillPage() {
         tip: tip.trim(),
         videoUrl,
       });
-      router.push(`/dictionary/${categoryId}`);
+      navigateWithFade(() => router.push(`/dictionary/${categoryId}`), 200);
     } finally {
       setSubmitting(false);
     }
@@ -144,7 +145,11 @@ export default function NewSkillPage() {
       </div>
 
       <div className={styles.actions}>
-        <button type="button" className={styles.backButton} onClick={() => router.back()}>
+        <button
+          type="button"
+          className={styles.backButton}
+          onClick={() => navigateWithFade(() => router.back(), 200)}
+        >
           돌아가기
         </button>
         <button

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { listSkills, type Skill } from "@/lib/skills";
+import { loadFeed, type Skill } from "@/lib/skills";
 import BottomNav from "@/components/BottomNav";
 import FeedItem from "./FeedItem";
 import styles from "./home.module.css";
@@ -11,7 +11,8 @@ export default function HomePage() {
   const [skills, setSkills] = useState<Skill[]>([]);
 
   useEffect(() => {
-    listSkills().then(setSkills);
+    // 랜딩에서 미리 불러온 캐시를 재사용 — 즉시 렌더링
+    loadFeed().then(setSkills);
   }, []);
 
   return (
