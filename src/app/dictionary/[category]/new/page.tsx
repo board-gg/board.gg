@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { CATEGORIES, getCategory } from "@/lib/categories";
+import { useParams, useRouter } from "next/navigation";
+import { CATEGORIES } from "@/lib/categories";
 import { createSkill } from "@/lib/skills";
 import BottomNav from "@/components/BottomNav";
 import ScreenHeader from "@/components/ScreenHeader";
