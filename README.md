@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# board.gg front
 
-## Getting Started
+보드 스포츠 트릭 사전 MVP — 틱톡처럼 트릭 영상을 스크롤해서 보고, 사전에서 트릭을 검색·추가하세요.
 
-First, run the development server:
+> Figma 시안(`board.gg`, fileKey `D6CKPP6cofghhrsWJZr63B`)을 기준으로 전면 리작성된 MVP입니다.
+
+## 화면 구성
+
+| 라우트 | 화면 | 내용 |
+| --- | --- | --- |
+| `/` | 랜딩 | BOARD GG 로고 노출 후 홈으로 자동 이동 |
+| `/home` | 홈 피드 | 틱톡 스타일 수직 스냅 영상 피드 — 난이도, 트릭명, 제공자, "더 알아보기" |
+| `/dictionary` | 사전 | 트릭/댄싱 × 5단계 난이도 카테고리 목록 |
+| `/dictionary/[category]` | 트릭 목록 | 카테고리별 스킬 리스트 + "추가하기" |
+| `/dictionary/[category]/new` | 스킬 추가 | 카테고리·제목·영문제목·제공자명·30초 영상·설명·팁(500자) |
+| `/skill/[id]` | 스킬 상세 | 튜토리얼 영상 + 스킬 설명 + 스킬 팁 |
+
+## 기술 스택
+
+- Next.js 14 (App Router) + React 18 + TypeScript
+- CSS Modules + 디자인 토큰(`src/app/globals.css`)
+- Pretendard / Inter (CDN)
+- Supabase (`@supabase/supabase-js`)
+
+## 데이터
+
+- Supabase 테이블: `skills` — 스키마는 [`supabase/schema.sql`](./supabase/schema.sql)을 SQL Editor에서 실행하세요.
+- 테이블이 없거나 비어 있으면 시드 데이터(피봇, 에어로그랩, 고스트라이더, 바디베리얼)로 폴백되어 항상 데모가 동작합니다.
+- 폼에서 추가한 스킬은 세션 캐시에 즉시 반영되고, Supabase 연결 시 함께 저장됩니다.
+
+## 개발
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+빌드/배포:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build
+npm run start
+```
