@@ -1,0 +1,74 @@
+.page {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.nameKr {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameEn {
+  font-family: "Inter", sans-serif;
+  font-weight: 300;
+  font-size: 8px;
+  color: var(--gray);
+  white-space: nowrap;
+}
+
+.stars {
+  margin-left: auto;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 25px 20px 90px;
+}
+
+.card {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--row-border);
+  border-radius: 12px;
+  padding: 34px 20px 18px;
+  min-height: 122px;
+}
+
+.tipCard {
+  min-height: 164px;
+}
+
+.label {
+  position: absolute;
+  top: 6px;
+  left: 22px;
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--gray);
+}
+
+.text {
+  font-family: "Inter", sans-serif;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #000000;
+  text-align: center;
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
