@@ -38,10 +38,13 @@
 1. Cloudinary Console → **Settings → Upload → Upload presets**
 2. **Add upload preset** → Signing Mode를 **Unsigned**로 선택
 3. Preset 이름을 `.env`의 `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` 값(`boardgg_videos`)과 일치시키고 저장
+   - (권장) **Unique filename: true** — 다른 사용자가 같은 파일명을 올리면 기존 에셋이 반환되는 충돌을 방지
    - (권장) 프리셋의 Allowed formats에 `mp4, mov, webm` 지정
 4. `.env`의 `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`(`rml8quwj`) 확인
 
-업로드된 영상은 `boardgg/skill-videos/` 폴더에 저장되고, `secure_url`이 Firestore 문서의 `videoUrl`로 저장됩니다. 업로드 중에는 완료하기 버튼에 진행률(%)이 표시되고, 업로드 실패 시 세션용 로컬 URL로 폴백됩니다.
+업로드된 영상은 프리셋의 Asset folder(`boardgg_videos`)에 저장되고, `secure_url`이 Firestore 문서의 `videoUrl`로 저장됩니다. 업로드 중에는 완료하기 버튼에 진행률(%)이 표시되고, 업로드 실패 시 세션용 로컬 URL로 폴백됩니다.
+
+> ✅ 실측 검증 완료 — `boardgg_videos` 프리셋으로 unsigned 업로드 → `res.cloudinary.com` CDN 재생(200) 확인.
 
 ## 개발
 

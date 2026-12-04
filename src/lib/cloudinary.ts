@@ -4,6 +4,7 @@
  * 브라우저에서 바로 업로드하는 unsigned upload를 사용한다 (API 시크릿 불필요).
  * 사전 준비: Cloudinary Console > Settings > Upload > Upload presets에서
  * `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`과 같은 이름의 **Unsigned** 프리셋 생성.
+ * (권장: unique filename true — 동일 파일명 충돌 방지)
  */
 
 const CLOUD_NAME =
@@ -26,8 +27,8 @@ export function uploadVideo(
   return new Promise((resolve) => {
     const form = new FormData();
     form.append("file", file);
+    // 저장 폴더(boardgg_videos) 등 파라미터는 업로드 프리셋이 결정한다
     form.append("upload_preset", UPLOAD_PRESET);
-    form.append("folder", "boardgg/skill-videos");
 
     const xhr = new XMLHttpRequest();
     xhr.open(
