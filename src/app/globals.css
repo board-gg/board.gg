@@ -77,12 +77,12 @@ button {
   }
 }
 
-/* 라우트 전환 페이드 */
-.app-shell.page-enter {
+/* 라우트 전환 페이드 — 콘텐츠 영역에만 적용 (셸·고정 네비는 유지) */
+.page-area.page-enter {
   animation: page-in 0.26s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-.app-shell.page-exit {
+.page-area.page-exit {
   opacity: 0;
   transform: translateY(8px) scale(0.99);
   transition:

@@ -24,7 +24,7 @@ export default function RootLayout({
       <body>
         <div className="app-shell">
           <PageTransition />
-          {children}
+          <main className="page-area">{children}</main>
         </div>
       </body>
     </html>

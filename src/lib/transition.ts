@@ -1,6 +1,7 @@
 "use client";
 
-/** 라우트 이동 전 앱 셸에 페이드아웃을 걸고 이동. 새 페이지는 page-enter로 페이드인. */
+/** 라우트 이동 전 콘텐츠 영역(.page-area)에만 페이드아웃을 걸고 이동.
+ *  앱 셸·고정 네비는 그대로 유지되어 검은 화면 플래시가 없다. */
 let transitioning = false;
 
 export function navigateWithFade(navigate: () => void, delay = 170) {
@@ -11,8 +12,8 @@ export function navigateWithFade(navigate: () => void, delay = 170) {
   if (transitioning) return;
   transitioning = true;
 
-  const shell = document.querySelector(".app-shell");
-  shell?.classList.add("page-exit");
+  const area = document.querySelector(".page-area");
+  area?.classList.add("page-exit");
 
   window.setTimeout(() => {
     transitioning = false;
