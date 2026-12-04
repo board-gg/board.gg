@@ -3,6 +3,7 @@
   left: 50%;
   transform: translateX(-50%);
   bottom: 13px;
+  bottom: calc(13px + env(safe-area-inset-bottom));
   z-index: 30;
   width: 350px;
   max-width: calc(100% - 50px);
@@ -13,6 +14,12 @@
   align-items: center;
   justify-content: center;
   gap: 106px;
+}
+
+@media (max-width: 360px) {
+  .nav {
+    gap: 80px;
+  }
 }
 
 .item {

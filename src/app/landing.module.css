@@ -17,6 +17,13 @@
   border-radius: 10px;
 }
 
+/* 초소형 화면 — 로고 축소 */
+@media (max-width: 340px) {
+  .logo {
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+}
+
 .board {
   position: absolute;
   left: 24px;

@@ -45,6 +45,7 @@
   left: 25px;
   right: 18px;
   bottom: 80px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
   z-index: 10;
   color: #ffffff;
   pointer-events: none;
@@ -91,6 +92,29 @@
 
 .more {
   flex-shrink: 0;
+}
+
+/* 초소형 화면 — 오버레이 텍스트 겹침 방지 */
+@media (max-width: 360px) {
+  .info {
+    left: 20px;
+    right: 14px;
+  }
+
+  .name {
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .provider {
+    font-size: 11px;
+  }
+
+  .more {
+    min-width: 0;
+    padding: 0 10px;
+  }
 }
 
 .empty {

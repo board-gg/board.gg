@@ -15,6 +15,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 13px 20px 90px;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
 }
 
 .empty {
@@ -25,8 +26,9 @@
 }
 
 .addButton {
-  position: absolute;
+  position: fixed;
   right: 18px;
-  bottom: 80px;
-  z-index: 10;
+  bottom: 63px;
+  bottom: calc(63px + env(safe-area-inset-bottom));
+  z-index: 25;
 }
