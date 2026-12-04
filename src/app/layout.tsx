@@ -33,13 +33,8 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: ["/icons/og-image.png"],
   },
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-    ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
-  },
+  /* 파비콘/애플 아이콘은 파일 컨벤션 사용:
+     src/app/favicon.ico (board.gg 로고 ICO), src/app/apple-icon.png (180px) */
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
