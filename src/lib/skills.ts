@@ -1,4 +1,16 @@
-import { supabase } from "./supabase";
+import {
+  addDoc,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+} from "firebase/firestore";
+import type { DocumentData, DocumentSnapshot } from "firebase/firestore";
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { db, storage } from "./firebase";
 import type { Category } from "./categories";
 
 export type Skill = {
@@ -15,7 +27,7 @@ export type Skill = {
 export type SkillInput = Omit<Skill, "id" | "videoUrl"> & { videoUrl?: string | null };
 
 /* ------------------------------------------------------------------ */
-/* 시드 데이터 (디자인 시안 기준) — Supabase 실패/미설정 시 폴백        */
+/* 시드 데이터 (디자인 시안 기준) — Firestore 실패/미설정 시 폴백       */
 /* ------------------------------------------------------------------ */
 
 const SEED: Skill[] = [
@@ -66,34 +78,36 @@ const SEED: Skill[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* 세션 내 로컬 캐시 — Supabase 미연결 상태에서도 추가한 스킬이 보임    */
+/* 세션 내 로컬 캐시 — Firestore 미연결 상태에서도 추가한 스킬이 보임   */
 /* ------------------------------------------------------------------ */
 
 const localSkills: Skill[] = [];
 
-function rowToSkill(row: Record<string, unknown>): Skill {
+function snapshotToSkill(snap: DocumentSnapshot<DocumentData>): Skill {
+  const d = snap.data() ?? {};
   return {
-    id: String(row.id),
-    categoryId: String(row.category),
-    titleKr: String(row.title_kr ?? ""),
-    titleEn: String(row.title_en ?? ""),
-    provider: String(row.provider ?? ""),
-    description: String(row.description ?? ""),
-    tip: String(row.tip ?? ""),
-    videoUrl: row.video_url ? String(row.video_url) : null,
+    id: snap.id,
+    categoryId: String(d.category ?? ""),
+    titleKr: String(d.titleKr ?? ""),
+    titleEn: String(d.titleEn ?? ""),
+    provider: String(d.provider ?? ""),
+    description: String(d.description ?? ""),
+    tip: String(d.tip ?? ""),
+    videoUrl: d.videoUrl ? String(d.videoUrl) : null,
   };
 }
 
-function skillToRow(skill: SkillInput) {
-  return {
-    category: skill.categoryId,
-    title_kr: skill.titleKr,
-    title_en: skill.titleEn,
-    provider: skill.provider,
-    description: skill.description,
-    tip: skill.tip,
-    video_url: skill.videoUrl ?? null,
-  };
+/** 튜토리얼 영상을 Firebase Storage에 업로드하고 다운로드 URL을 반환. 실패 시 null */
+export async function uploadVideo(file: File): Promise<string | null> {
+  try {
+    const safeName = file.name.replace(/[^\w.-]/g, "_");
+    const path = `skill-videos/${Date.now()}-${safeName}`;
+    const objectRef = ref(storage, path);
+    await uploadBytes(objectRef, file, { contentType: file.type || "video/mp4" });
+    return await getDownloadURL(objectRef);
+  } catch {
+    return null; // 규칙/버킷 미설정 → 호출부가 로컬 미리보기 URL로 폴백
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -106,13 +120,9 @@ let inflight: Promise<Skill[]> | null = null;
 async function fetchAll(): Promise<Skill[]> {
   let base: Skill[];
   try {
-    const { data, error } = await supabase
-      .from("skills")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    const remote = (data ?? []).map(rowToSkill);
-    // 테이블이 비어 있으면 시드로 대체 — MVP 데모가 항상 동작하도록
+    const snap = await getDocs(query(collection(db, "skills"), orderBy("createdAt", "desc")));
+    const remote = snap.docs.map(snapshotToSkill);
+    // 컬렉션이 비어 있으면 시드로 대체 — MVP 데모가 항상 동작하도록
     base = remote.length > 0 ? remote : SEED;
   } catch {
     base = SEED;
@@ -148,32 +158,36 @@ export async function getSkill(id: string): Promise<Skill | null> {
   if (local) return local;
 
   try {
-    const { data, error } = await supabase.from("skills").select("*").eq("id", id).maybeSingle();
-    if (error) throw error;
-    if (data) return rowToSkill(data);
+    const snap = await getDoc(doc(db, "skills", id));
+    if (snap.exists()) return snapshotToSkill(snap);
   } catch {
     // 폴백으로 진행
   }
   return SEED.find((s) => s.id === id) ?? null;
 }
 
-/** 스킬 추가 — 항상 로컬 캐시에 먼저 반영, Supabase 저장은 별도 시도 */
+/** 스킬 추가 — 항상 로컬 캐시에 먼저 반영, Firestore 저장은 별도 시도 */
 export async function createSkill(input: SkillInput): Promise<Skill> {
   const temp: Skill = { ...input, id: `local-${Date.now()}`, videoUrl: input.videoUrl ?? null };
   localSkills.unshift(temp);
 
   let final = temp;
   try {
-    const { data, error } = await supabase.from("skills").insert(skillToRow(input)).select().single();
-    if (error) throw error;
-    if (data) {
-      const saved = rowToSkill(data);
-      const idx = localSkills.findIndex((s) => s.id === temp.id);
-      if (idx >= 0) localSkills[idx] = saved;
-      final = saved;
-    }
+    const created = await addDoc(collection(db, "skills"), {
+      category: input.categoryId,
+      titleKr: input.titleKr,
+      titleEn: input.titleEn,
+      provider: input.provider,
+      description: input.description,
+      tip: input.tip,
+      videoUrl: input.videoUrl ?? null,
+      createdAt: serverTimestamp(),
+    });
+    final = { ...temp, id: created.id };
+    const idx = localSkills.findIndex((s) => s.id === temp.id);
+    if (idx >= 0) localSkills[idx] = final;
   } catch {
-    // 오프라인/테이블 없음 → 로컬 캐시로만 유지
+    // 오프라인/규칙 미설정 → 로컬 캐시로만 유지
   }
 
   // 초기 로드가 진행 중이면 완료를 기다린 뒤 캐시에 반영
