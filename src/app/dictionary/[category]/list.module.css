@@ -1,0 +1,32 @@
+.page {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 13px 20px 90px;
+}
+
+.empty {
+  padding: 24px 2px;
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--gray);
+}
+
+.addButton {
+  position: absolute;
+  right: 18px;
+  bottom: 80px;
+  z-index: 10;
+}
