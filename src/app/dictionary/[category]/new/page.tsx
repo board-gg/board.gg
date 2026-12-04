@@ -10,6 +10,7 @@ import {
   type Trick,
 } from "@/lib/tricks";
 import { isVideoTooLarge, uploadVideo } from "@/lib/cloudinary";
+import { COMPRESS_THRESHOLD, compressVideoIfNeeded } from "@/lib/compress";
 import { navigateWithFade } from "@/lib/transition";
 import ScreenHeader from "@/components/ScreenHeader";
 import StarRating from "@/components/StarRating";
@@ -41,6 +42,7 @@ export default function NewSkillPage() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [uploadPct, setUploadPct] = useState(0);
+  const [phase, setPhase] = useState<"idle" | "compress" | "upload">("idle");
   const [submitting, setSubmitting] = useState(false);
 
   // 기여 모드 — 트릭 정보를 불러와 필드 고정
@@ -74,7 +76,8 @@ export default function NewSkillPage() {
       }
       setSubmitting(true);
       try {
-        const uploaded = videoFile ? await uploadVideo(videoFile, setUploadPct) : null;
+        const file = await prepareVideoFile();
+        const uploaded = file ? await uploadVideo(file, setUploadPct) : null;
         await addVideoContribution({
           trickId: contributeTrick.id,
           categoryId: contributeTrick.categoryId,
@@ -86,6 +89,7 @@ export default function NewSkillPage() {
         navigateWithFade(() => router.push(`/skill/${contributeTrick.id}`), 200);
       } finally {
         setSubmitting(false);
+        setPhase("idle");
       }
       return;
     }
@@ -96,8 +100,9 @@ export default function NewSkillPage() {
     }
     setSubmitting(true);
     try {
+      const file = await prepareVideoFile();
       // Cloudinary 업로드 시도 — 실패 시 로컬 미리보기 URL로 폴백
-      const uploaded = videoFile ? await uploadVideo(videoFile, setUploadPct) : null;
+      const uploaded = file ? await uploadVideo(file, setUploadPct) : null;
       const result = await createTrickContribution({
         categoryId,
         titleKr: titleKr.trim(),
@@ -110,7 +115,19 @@ export default function NewSkillPage() {
       navigateWithFade(() => router.push(`/skill/${result.trickId}`), 200);
     } finally {
       setSubmitting(false);
+      setPhase("idle");
     }
+  };
+
+  /** 15MB 초과 시 브라우저에서 압축 후 업로드할 파일을 준비한다 */
+  const prepareVideoFile = async (): Promise<File | null> => {
+    if (!videoFile) return null;
+    if (videoFile.size > COMPRESS_THRESHOLD) {
+      setPhase("compress");
+      const compressed = await compressVideoIfNeeded(videoFile, setUploadPct);
+      if (compressed) return compressed; // 실패 시 원본 그대로
+    }
+    return videoFile;
   };
 
   return (
@@ -166,7 +183,9 @@ export default function NewSkillPage() {
           ) : (
             <>
               <img src="/svg/icon-plus.svg" alt="" width={25} height={25} />
-              <p className={styles.uploadHint}>30초 이내의 튜토리얼 영상을 업로드해주세요!</p>
+              <p className={styles.uploadHint}>
+                30초 이내의 튜토리얼 영상을 업로드해주세요! (15MB 초과 시 자동 압축)
+              </p>
             </>
           )}
           <input
@@ -227,7 +246,9 @@ export default function NewSkillPage() {
         >
           {submitting
             ? videoFile
-              ? `업로드 중 ${uploadPct}%`
+              ? phase === "compress"
+                ? `압축 중 ${uploadPct}%`
+                : `업로드 중 ${uploadPct}%`
               : "저장 중…"
             : "완료하기"}
         </button>
