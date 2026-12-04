@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Video } from "@/lib/tricks";
 import { getCategory } from "@/lib/categories";
+import { posterUrlFromVideo } from "@/lib/cloudinary";
 import PillButton from "@/components/PillButton";
 import styles from "./home.module.css";
 
@@ -38,6 +39,8 @@ export default function FeedItem({
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const category = getCategory(video.categoryId);
+  // 스와이프 직후에도 재생 전 블록이 검게 보이지 않도록 첫 프레임 포스터 사용
+  const poster = posterUrlFromVideo(video.videoUrl);
 
   useEffect(() => {
     const el = videoRef.current;
@@ -77,6 +80,7 @@ export default function FeedItem({
           ref={videoRef}
           className={styles.video}
           src={video.videoUrl}
+          poster={poster}
           muted={!soundOn}
           loop
           playsInline

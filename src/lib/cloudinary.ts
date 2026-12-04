@@ -19,6 +19,22 @@ export function isVideoTooLarge(file: File): boolean {
   return file.size > MAX_VIDEO_BYTES;
 }
 
+/** Cloudinary 영상 URL에서 첫 프레임 포스터 URL을 만든다 (비 Cloudinary URL은 undefined) */
+export function posterUrlFromVideo(url: string | null): string | undefined {
+  if (!url) return undefined;
+  try {
+    const parsed = new URL(url, "https://res.cloudinary.com");
+    if (!parsed.hostname.endsWith("cloudinary.com")) return undefined;
+    const suffix = parsed.pathname.split("/upload/")[1];
+    if (!suffix) return undefined;
+    const framePath = suffix.replace(/\.[^.]+$/, ".jpg");
+    // 캐시버스터 쿼리는 포스터에 불필요 — pathname만 사용
+    return `${parsed.origin}/video/upload/so_0/${framePath}`;
+  } catch {
+    return undefined;
+  }
+}
+
 /** 영상을 Cloudinary에 업로드하고 secure_url을 반환한다. 실패 시 null */
 export function uploadVideo(
   file: File,
