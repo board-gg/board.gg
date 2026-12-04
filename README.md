@@ -20,15 +20,28 @@
 - Next.js 14 (App Router) + React 18 + TypeScript
 - CSS Modules + 디자인 토큰(`src/app/globals.css`)
 - Pretendard / Inter (CDN)
-- Firebase — Firestore(스킬 데이터), Storage(튜토리얼 영상), Analytics
+- **Firebase** — Firestore(스킬 데이터), Analytics
+- **Cloudinary** — 튜토리얼 영상 업로드/전송 전용
 
 ## 데이터
 
 - Firestore 컬렉션: `skills` (문서 필드: `category`, `titleKr`, `titleEn`, `provider`, `description`, `tip`, `videoUrl`, `createdAt`)
-- 데모용 보안 규칙: [`firestore.rules`](./firestore.rules), [`storage.rules`](./storage.rules) — Firebase Console에 붙여넣어 배포하세요.
+- 데모용 보안 규칙: [`firestore.rules`](./firestore.rules) — Firebase Console에 붙여넣어 배포하세요.
 - 초기화 설정은 `.env`의 `NEXT_PUBLIC_FIREBASE_*` 값을 사용합니다.
 - Firestore가 비어 있거나 접근 불가하면 시드 데이터(피봇, 에어로그랩, 고스트라이더, 바디베리얼)로 폴백되어 항상 데모가 동작합니다.
-- 폼에서 추가한 스킬은 세션 캐시에 즉시 반영되고, Storage 업로드 실패 시에도 로컬 미리보기 URL로 동작합니다.
+- 폼에서 추가한 스킬은 세션 캐시에 즉시 반영됩니다.
+
+## 영상 업로드 (Cloudinary)
+
+영상은 브라우저에서 Cloudinary로 **unsigned 업로드**됩니다 (API 시크릿 불필요). 준비 순서:
+
+1. Cloudinary Console → **Settings → Upload → Upload presets**
+2. **Add upload preset** → Signing Mode를 **Unsigned**로 선택
+3. Preset 이름을 `.env`의 `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` 값(`boardgg_videos`)과 일치시키고 저장
+   - (권장) 프리셋의 Allowed formats에 `mp4, mov, webm` 지정
+4. `.env`의 `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`(`rml8quwj`) 확인
+
+업로드된 영상은 `boardgg/skill-videos/` 폴더에 저장되고, `secure_url`이 Firestore 문서의 `videoUrl`로 저장됩니다. 업로드 중에는 완료하기 버튼에 진행률(%)이 표시되고, 업로드 실패 시 세션용 로컬 URL로 폴백됩니다.
 
 ## 개발
 
