@@ -25,6 +25,7 @@
 
 /* 공통 56px 필드 카드 */
 .field {
+  flex-shrink: 0;
   height: 56px;
   width: 100%;
   background: var(--bg);
@@ -64,6 +65,7 @@
 
 /* 영상 업로드 — 폭 기반 비율로 반응형 (좁은 화면에서 자동 축소) */
 .upload {
+  flex-shrink: 0;
   height: 443px;
   height: auto;
   aspect-ratio: 360 / 443;
@@ -97,6 +99,7 @@
 /* 텍스트 영역 */
 .textareaWrap {
   position: relative;
+  flex-shrink: 0;
 }
 
 .textarea {
