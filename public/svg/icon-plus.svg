@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 5">
+<circle id="Ellipse 10" cx="12.5" cy="12.5" r="11.5" fill="#FAFAFA" stroke-width="2" stroke="#F1F1F1"/>
+<path id="Icon" d="M12.5 8L12.5 17M17 12.5L8 12.5" stroke-width="2" stroke-linecap="round" stroke="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="12.5" y1="8" x2="12.5" y2="17" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0055FF"/>
+</linearGradient>
+</defs>
+</svg>

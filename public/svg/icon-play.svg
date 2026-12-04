@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="57" height="57" viewBox="0 0 57 57" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 6">
+<circle id="Ellipse 11" cx="28.5" cy="28.5" r="27" stroke-width="3" stroke="white"/>
+<mask id="stroke0_0_4" fill="white">
+<path d="M40 27.2679C41.3333 28.0378 41.3333 29.9623 40 30.7321L25 39.3923C23.6667 40.1621 22 39.1999 22 37.6603L22 20.3397C22 18.8001 23.6667 17.8379 25 18.6077L40 27.2679Z"/>
+</mask>
+<path id="Polygon 1" d="M22 20.3397L22 37.6603C22 39.1999 23.6667 40.1621 25 39.3923L40 30.7321C41.3333 29.9623 41.3333 28.0378 40 27.268L25 18.6077C23.6667 17.8379 22 18.8001 22 20.3397Z" stroke-width="6" stroke="white" mask="url(#stroke0_0_4)"/>
+</g>
+</svg>
