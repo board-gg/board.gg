@@ -1,0 +1,163 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CATEGORIES, getCategory } from "@/lib/categories";
+import { createSkill } from "@/lib/skills";
+import BottomNav from "@/components/BottomNav";
+import ScreenHeader from "@/components/ScreenHeader";
+import styles from "./new.module.css";
+
+const MAX_TEXT = 500;
+
+/** 스킬 추가 — 카테고리/제목/영문제목/제공자명/영상/설명/팁 */
+export default function NewSkillPage() {
+  const router = useRouter();
+  const params = useParams<{ category: string }>();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [categoryId, setCategoryId] = useState(params?.category ?? CATEGORIES[0].id);
+  const [titleKr, setTitleKr] = useState("");
+  const [titleEn, setTitleEn] = useState("");
+  const [provider, setProvider] = useState("");
+  const [description, setDescription] = useState("");
+  const [tip, setTip] = useState("");
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const onPickVideo = (file: File | undefined) => {
+    if (!file) return;
+    // MVP: 브라우저 로컬 URL로 미리보기만 연결 (세션 한정)
+    setVideoUrl(URL.createObjectURL(file));
+  };
+
+  const onSubmit = async () => {
+    if (!titleKr.trim() || !provider.trim()) {
+      alert("제목과 제공자명을 입력해주세요.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await createSkill({
+        categoryId,
+        titleKr: titleKr.trim(),
+        titleEn: titleEn.trim(),
+        provider: provider.trim(),
+        description: description.trim(),
+        tip: tip.trim(),
+        videoUrl,
+      });
+      router.push(`/dictionary/${categoryId}`);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <main className={styles.page}>
+      <ScreenHeader>
+        <span className={styles.title}>스킬 추가하기</span>
+      </ScreenHeader>
+
+      <div className={styles.form}>
+        {/* 카테고리 선택 */}
+        <div className={styles.field}>
+          <select
+            className={styles.select}
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            aria-label="카테고리"
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.kr}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <input
+          className={styles.field}
+          placeholder="제목을 입력해주세요"
+          value={titleKr}
+          onChange={(e) => setTitleKr(e.target.value)}
+        />
+        <input
+          className={styles.field}
+          placeholder="영문제목을 입력해주세요"
+          value={titleEn}
+          onChange={(e) => setTitleEn(e.target.value)}
+        />
+        <input
+          className={styles.field}
+          placeholder="제공자명을 입력해주세요"
+          value={provider}
+          onChange={(e) => setProvider(e.target.value)}
+        />
+
+        {/* 튜토리얼 영상 업로드 */}
+        <div className={styles.upload} onClick={() => fileInputRef.current?.click()}>
+          {videoUrl ? (
+            <video className={styles.preview} src={videoUrl} muted playsInline controls />
+          ) : (
+            <>
+              <img src="/svg/icon-plus.svg" alt="" width={25} height={25} />
+              <p className={styles.uploadHint}>30초 이내의 튜토리얼 영상을 업로드해주세요!</p>
+            </>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="video/*"
+            hidden
+            onChange={(e) => onPickVideo(e.target.files?.[0])}
+          />
+        </div>
+
+        {/* 스킬 설명 */}
+        <div className={styles.textareaWrap}>
+          <textarea
+            className={`${styles.textarea} ${styles.description}`}
+            placeholder="스킬 설명을 입력해주세요"
+            maxLength={MAX_TEXT}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <span className={styles.counter}>
+            {description.length}/{MAX_TEXT}
+          </span>
+        </div>
+
+        {/* 스킬 팁 */}
+        <div className={styles.textareaWrap}>
+          <textarea
+            className={`${styles.textarea} ${styles.tip}`}
+            placeholder="스킬 팁을 전수해주세요"
+            maxLength={MAX_TEXT}
+            value={tip}
+            onChange={(e) => setTip(e.target.value)}
+          />
+          <span className={styles.counter}>
+            {tip.length}/{MAX_TEXT}
+          </span>
+        </div>
+      </div>
+
+      <div className={styles.actions}>
+        <button type="button" className={styles.backButton} onClick={() => router.back()}>
+          돌아가기
+        </button>
+        <button
+          type="button"
+          className={styles.submitButton}
+          onClick={onSubmit}
+          disabled={submitting}
+        >
+          완료하기
+        </button>
+      </div>
+
+      <BottomNav active="dictionary" />
+    </main>
+  );
+}
