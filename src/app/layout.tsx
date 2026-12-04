@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
+import PwaSetup from "@/components/PwaSetup";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "board.gg",
   },
+  manifest: "/manifest.json",
   formatDetection: { telephone: false },
   robots: { index: true, follow: true },
 };
@@ -66,6 +68,7 @@ export default function RootLayout({
       <body>
         <div className="app-shell">
           <PageTransition />
+          <PwaSetup />
           <main className="page-area">{children}</main>
           <BottomNav />
         </div>

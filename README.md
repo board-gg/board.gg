@@ -44,6 +44,13 @@
 
 업로드된 영상은 프리셋의 Asset folder(`boardgg_videos`)에 저장되고, `secure_url`이 Firestore 문서의 `videoUrl`로 저장됩니다. 업로드 중에는 완료하기 버튼에 진행률(%)이 표시되고, 업로드 실패 시 세션용 로컬 URL로 폴백됩니다.
 
+## PWA
+
+- `public/manifest.json` — 홈 화면 설치 지원 (standalone, 세로 고정, 테마 #0055ff)
+- `public/sw.js` — 앱 셸 캐싱 (정적 에셋 캐시 우선, 페이지 네트워크 우선 + 오프라인 폴백)
+- 아이콘: Figma 랜딩 로고에서 추출한 `public/icons/` (192/512/maskable/apple-touch)
+- 배포 시 `NEXT_PUBLIC_SITE_URL` 환경변수로 OG/metadataBase 도메인을 지정하세요.
+
 > ✅ 실측 검증 완료 — `boardgg_videos` 프리셋으로 unsigned 업로드 → `res.cloudinary.com` CDN 재생(200) 확인.
 
 ## 개발
