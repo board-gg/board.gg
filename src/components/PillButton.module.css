@@ -1,0 +1,15 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  min-width: 67px;
+  padding: 0 13px;
+  background: var(--pill);
+  border-radius: 1000px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+  white-space: nowrap;
+}

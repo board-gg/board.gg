@@ -1,0 +1,23 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  padding: 24px 20px 0;
+  height: 47px;
+  border-bottom: 1px solid var(--row-border);
+}
+
+.tight {
+  padding-top: 18px;
+  height: 41px;
+}
+
+.title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+.right {
+  margin-left: auto;
+}
