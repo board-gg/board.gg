@@ -40,6 +40,28 @@
   background: linear-gradient(180deg, #2b3140 0%, #171c2b 45%, #0a0e1a 100%);
 }
 
+.soundBtn {
+  position: absolute;
+  right: 18px;
+  bottom: 136px;
+  bottom: calc(136px + env(safe-area-inset-bottom));
+  z-index: 15;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.soundBtn svg {
+  width: 20px;
+  height: 20px;
+  fill: #ffffff;
+}
+
 .info {
   position: absolute;
   left: 25px;
