@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
-import { createSkill } from "@/lib/skills";
+import { createSkill, uploadVideo } from "@/lib/skills";
 import { navigateWithFade } from "@/lib/transition";
 import ScreenHeader from "@/components/ScreenHeader";
 import styles from "./new.module.css";
@@ -23,11 +23,13 @@ export default function NewSkillPage() {
   const [description, setDescription] = useState("");
   const [tip, setTip] = useState("");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const onPickVideo = (file: File | undefined) => {
     if (!file) return;
-    // MVP: 브라우저 로컬 URL로 미리보기만 연결 (세션 한정)
+    // 즉시 미리보기용 로컬 URL. 실제 업로드는 완료하기 시점에 진행
+    setVideoFile(file);
     setVideoUrl(URL.createObjectURL(file));
   };
 
@@ -38,6 +40,8 @@ export default function NewSkillPage() {
     }
     setSubmitting(true);
     try {
+      // Firebase Storage 업로드 시도 — 실패 시 로컬 미리보기 URL로 폴백
+      const uploaded = videoFile ? await uploadVideo(videoFile) : null;
       await createSkill({
         categoryId,
         titleKr: titleKr.trim(),
@@ -45,7 +49,7 @@ export default function NewSkillPage() {
         provider: provider.trim(),
         description: description.trim(),
         tip: tip.trim(),
-        videoUrl,
+        videoUrl: uploaded ?? videoUrl,
       });
       navigateWithFade(() => router.push(`/dictionary/${categoryId}`), 200);
     } finally {

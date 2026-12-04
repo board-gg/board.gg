@@ -1,6 +1,6 @@
 # board.gg front
 
-보드 스포츠 트릭 사전 MVP — 틱톡처럼 트릭 영상을 스크롤해서 보고, 사전에서 트릭을 검색·추가하세요.
+보드 스포츠 트릭 사전 MVP — 틱톡처럼 트릭 영상을 스크롤해서 보고, 사전에서 트릭을 검색·추가하세요. Firebase(Firestore/Storage) 기반.
 
 > Figma 시안(`board.gg`, fileKey `D6CKPP6cofghhrsWJZr63B`)을 기준으로 전면 리작성된 MVP입니다.
 
@@ -20,13 +20,15 @@
 - Next.js 14 (App Router) + React 18 + TypeScript
 - CSS Modules + 디자인 토큰(`src/app/globals.css`)
 - Pretendard / Inter (CDN)
-- Supabase (`@supabase/supabase-js`)
+- Firebase — Firestore(스킬 데이터), Storage(튜토리얼 영상), Analytics
 
 ## 데이터
 
-- Supabase 테이블: `skills` — 스키마는 [`supabase/schema.sql`](./supabase/schema.sql)을 SQL Editor에서 실행하세요.
-- 테이블이 없거나 비어 있으면 시드 데이터(피봇, 에어로그랩, 고스트라이더, 바디베리얼)로 폴백되어 항상 데모가 동작합니다.
-- 폼에서 추가한 스킬은 세션 캐시에 즉시 반영되고, Supabase 연결 시 함께 저장됩니다.
+- Firestore 컬렉션: `skills` (문서 필드: `category`, `titleKr`, `titleEn`, `provider`, `description`, `tip`, `videoUrl`, `createdAt`)
+- 데모용 보안 규칙: [`firestore.rules`](./firestore.rules), [`storage.rules`](./storage.rules) — Firebase Console에 붙여넣어 배포하세요.
+- 초기화 설정은 `.env`의 `NEXT_PUBLIC_FIREBASE_*` 값을 사용합니다.
+- Firestore가 비어 있거나 접근 불가하면 시드 데이터(피봇, 에어로그랩, 고스트라이더, 바디베리얼)로 폴백되어 항상 데모가 동작합니다.
+- 폼에서 추가한 스킬은 세션 캐시에 즉시 반영되고, Storage 업로드 실패 시에도 로컬 미리보기 URL로 동작합니다.
 
 ## 개발
 
