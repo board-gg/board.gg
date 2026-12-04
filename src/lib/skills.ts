@@ -9,8 +9,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import type { DocumentData, DocumentSnapshot } from "firebase/firestore";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-import { db, storage } from "./firebase";
+import { db } from "./firebase";
 import type { Category } from "./categories";
 
 export type Skill = {
@@ -95,19 +94,6 @@ function snapshotToSkill(snap: DocumentSnapshot<DocumentData>): Skill {
     tip: String(d.tip ?? ""),
     videoUrl: d.videoUrl ? String(d.videoUrl) : null,
   };
-}
-
-/** 튜토리얼 영상을 Firebase Storage에 업로드하고 다운로드 URL을 반환. 실패 시 null */
-export async function uploadVideo(file: File): Promise<string | null> {
-  try {
-    const safeName = file.name.replace(/[^\w.-]/g, "_");
-    const path = `skill-videos/${Date.now()}-${safeName}`;
-    const objectRef = ref(storage, path);
-    await uploadBytes(objectRef, file, { contentType: file.type || "video/mp4" });
-    return await getDownloadURL(objectRef);
-  } catch {
-    return null; // 규칙/버킷 미설정 → 호출부가 로컬 미리보기 URL로 폴백
-  }
 }
 
 /* ------------------------------------------------------------------ */

@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
-import { createSkill, uploadVideo } from "@/lib/skills";
+import { createSkill } from "@/lib/skills";
+import { isVideoTooLarge, uploadVideo } from "@/lib/cloudinary";
 import { navigateWithFade } from "@/lib/transition";
 import ScreenHeader from "@/components/ScreenHeader";
 import styles from "./new.module.css";
@@ -24,10 +25,15 @@ export default function NewSkillPage() {
   const [tip, setTip] = useState("");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [uploadPct, setUploadPct] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   const onPickVideo = (file: File | undefined) => {
     if (!file) return;
+    if (isVideoTooLarge(file)) {
+      alert("영상은 100MB 이하만 업로드할 수 있어요.");
+      return;
+    }
     // 즉시 미리보기용 로컬 URL. 실제 업로드는 완료하기 시점에 진행
     setVideoFile(file);
     setVideoUrl(URL.createObjectURL(file));
@@ -40,8 +46,10 @@ export default function NewSkillPage() {
     }
     setSubmitting(true);
     try {
-      // Firebase Storage 업로드 시도 — 실패 시 로컬 미리보기 URL로 폴백
-      const uploaded = videoFile ? await uploadVideo(videoFile) : null;
+      // Cloudinary 업로드 시도 — 실패 시 로컬 미리보기 URL로 폴백
+      const uploaded = videoFile
+        ? await uploadVideo(videoFile, setUploadPct)
+        : null;
       await createSkill({
         categoryId,
         titleKr: titleKr.trim(),
@@ -161,7 +169,11 @@ export default function NewSkillPage() {
           onClick={onSubmit}
           disabled={submitting}
         >
-          완료하기
+          {submitting
+            ? videoFile
+              ? `업로드 중 ${uploadPct}%`
+              : "저장 중…"
+            : "완료하기"}
         </button>
       </div>
     </div>
