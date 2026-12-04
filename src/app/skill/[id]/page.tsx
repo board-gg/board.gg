@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getCategory } from "@/lib/categories";
 import { getSkill, type Skill } from "@/lib/skills";
-import BottomNav from "@/components/BottomNav";
 import ScreenHeader from "@/components/ScreenHeader";
 import StarRating from "@/components/StarRating";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -26,19 +25,18 @@ export default function SkillDetailPage() {
 
   if (!skill) {
     return (
-      <main className={styles.page}>
+      <div className={styles.page}>
         <ScreenHeader tight>
           <span className={styles.nameKr}>{loaded ? "스킬을 찾을 수 없어요" : "불러오는 중…"}</span>
         </ScreenHeader>
-        <BottomNav active="dictionary" />
-      </main>
+      </div>
     );
   }
 
   const category = getCategory(skill.categoryId);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <ScreenHeader tight>
         <div className={styles.headerRow}>
           <span className={styles.nameKr}>{skill.titleKr}</span>
@@ -62,8 +60,6 @@ export default function SkillDetailPage() {
           <p className={styles.text}>{skill.tip}</p>
         </section>
       </div>
-
-      <BottomNav active="dictionary" />
-    </main>
+    </div>
   );
 }

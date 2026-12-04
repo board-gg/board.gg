@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
 import { createSkill } from "@/lib/skills";
 import { navigateWithFade } from "@/lib/transition";
-import BottomNav from "@/components/BottomNav";
 import ScreenHeader from "@/components/ScreenHeader";
 import styles from "./new.module.css";
 
@@ -55,7 +54,7 @@ export default function NewSkillPage() {
   };
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <ScreenHeader>
         <span className={styles.title}>스킬 추가하기</span>
       </ScreenHeader>
@@ -161,8 +160,6 @@ export default function NewSkillPage() {
           완료하기
         </button>
       </div>
-
-      <BottomNav active="dictionary" />
-    </main>
+    </div>
   );
 }

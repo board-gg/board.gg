@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import BottomNav from "@/components/BottomNav";
 import PageTransition from "@/components/PageTransition";
 import "./globals.css";
 
@@ -25,6 +26,7 @@ export default function RootLayout({
         <div className="app-shell">
           <PageTransition />
           <main className="page-area">{children}</main>
+          <BottomNav />
         </div>
       </body>
     </html>

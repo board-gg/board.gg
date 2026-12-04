@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getCategory } from "@/lib/categories";
 import { listSkills, type Skill } from "@/lib/skills";
-import BottomNav from "@/components/BottomNav";
 import PillButton from "@/components/PillButton";
 import ScreenHeader from "@/components/ScreenHeader";
 import SkillCard from "@/components/SkillCard";
@@ -27,15 +26,14 @@ export default function TrickListPage() {
 
   if (!category) {
     return (
-      <main className={styles.page}>
+      <div className={styles.page}>
         <ScreenHeader>존재하지 않는 카테고리입니다</ScreenHeader>
-        <BottomNav active="dictionary" />
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <ScreenHeader>
         <span className={styles.title}>{category.kr}</span>
       </ScreenHeader>
@@ -55,7 +53,6 @@ export default function TrickListPage() {
       >
         추가하기
       </PillButton>
-      <BottomNav active="dictionary" />
-    </main>
+    </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { loadFeed, type Skill } from "@/lib/skills";
-import BottomNav from "@/components/BottomNav";
 import FeedItem from "./FeedItem";
 import styles from "./home.module.css";
 
@@ -16,14 +15,13 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.feed}>
         {skills.map((skill) => (
           <FeedItem key={skill.id} skill={skill} />
         ))}
         {skills.length === 0 && <div className={styles.empty} />}
       </div>
-      <BottomNav active="home" />
-    </main>
+    </div>
   );
 }

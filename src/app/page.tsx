@@ -36,7 +36,7 @@ export default function LandingPage() {
   }, [go]);
 
   return (
-    <main className={styles.page} onClick={go}>
+    <div className={styles.page} onClick={go}>
       <div className={styles.logo}>
         <img src="/svg/board-word.svg" alt="BOARD" className={styles.board} />
         <img src="/svg/gg-word.svg" alt="GG" className={styles.gg} />
@@ -46,6 +46,6 @@ export default function LandingPage() {
           <span className={styles.spinner} />
         </div>
       )}
-    </main>
+    </div>
   );
 }
