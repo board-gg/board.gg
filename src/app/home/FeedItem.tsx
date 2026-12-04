@@ -1,48 +1,48 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Skill } from "@/lib/skills";
+import type { Video } from "@/lib/tricks";
 import { getCategory } from "@/lib/categories";
 import PillButton from "@/components/PillButton";
 import styles from "./home.module.css";
 
-/** 틱톡 스타일 풀스크린 피드 아이템 — 영상 자동재생 + 트릭 정보 오버레이 */
-export default function FeedItem({ skill }: { skill: Skill }) {
+/** 틱톡 스타일 풀스크린 피드 아이템 — 개인의 기여 영상 + 그 기여자 표시 */
+export default function FeedItem({ video }: { video: Video }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const category = getCategory(skill.categoryId);
+  const category = getCategory(video.categoryId);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const el = videoRef.current;
+    if (!el) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-          video.play().catch(() => {});
+          el.play().catch(() => {});
         } else {
-          video.pause();
+          el.pause();
         }
       },
       { threshold: [0, 0.6, 1] }
     );
-    observer.observe(video);
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
   const togglePlay = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) video.play().catch(() => {});
-    else video.pause();
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
   };
 
   return (
     <section className={styles.item}>
-      {skill.videoUrl ? (
+      {video.videoUrl ? (
         <video
           ref={videoRef}
           className={styles.video}
-          src={skill.videoUrl}
+          src={video.videoUrl}
           muted
           loop
           playsInline
@@ -57,10 +57,10 @@ export default function FeedItem({ skill }: { skill: Skill }) {
         <p className={styles.category}>{category?.feedKr ?? ""}</p>
         <div className={styles.metaRow}>
           <div className={styles.titleRow}>
-            <p className={styles.name}>{skill.titleKr}</p>
-            <p className={styles.provider}>제공자 : {skill.provider}</p>
+            <p className={styles.name}>{video.titleKr}</p>
+            <p className={styles.provider}>제공자 : {video.provider}</p>
           </div>
-          <PillButton href={`/skill/${skill.id}`} className={styles.more}>
+          <PillButton href={`/skill/${video.trickId}`} className={styles.more}>
             더 알아보기 →
           </PillButton>
         </div>

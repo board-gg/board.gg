@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loadFeed } from "@/lib/skills";
+import { loadFeed } from "@/lib/tricks";
 import { navigateWithFade } from "@/lib/transition";
 import styles from "./landing.module.css";
 

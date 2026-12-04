@@ -1,9 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { CATEGORIES, getCategory } from "@/lib/categories";
-import { createSkill } from "@/lib/skills";
+import {
+  addVideoContribution,
+  createTrickContribution,
+  getTrick,
+  type Trick,
+} from "@/lib/tricks";
 import { isVideoTooLarge, uploadVideo } from "@/lib/cloudinary";
 import { navigateWithFade } from "@/lib/transition";
 import ScreenHeader from "@/components/ScreenHeader";
@@ -12,11 +17,17 @@ import styles from "./new.module.css";
 
 const MAX_TEXT = 500;
 
-/** 스킬 추가 — 카테고리/제목/영문제목/제공자명/영상/설명/팁 */
+/** 스킬 추가 / 영상 기여
+ *  - 일반 모드: 트릭 신규 등록 (설명·팁 = 최초 기여자)
+ *  - 기여 모드(?trick=): 기존 트릭에 내 영상만 추가 */
 export default function NewSkillPage() {
   const router = useRouter();
   const params = useParams<{ category: string }>();
+  const searchParams = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const trickParam = searchParams.get("trick");
+  const [contributeTrick, setContributeTrick] = useState<Trick | null>(null);
 
   const [categoryId, setCategoryId] = useState(
     getCategory(params?.category)?.id ?? CATEGORIES[0].id
@@ -32,6 +43,18 @@ export default function NewSkillPage() {
   const [uploadPct, setUploadPct] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
+  // 기여 모드 — 트릭 정보를 불러와 필드 고정
+  useEffect(() => {
+    if (!trickParam) return;
+    getTrick(trickParam).then((t) => {
+      if (!t) return;
+      setContributeTrick(t);
+      setCategoryId(t.categoryId);
+      setTitleKr(t.titleKr);
+      setTitleEn(t.titleEn);
+    });
+  }, [trickParam]);
+
   const onPickVideo = (file: File | undefined) => {
     if (!file) return;
     if (isVideoTooLarge(file)) {
@@ -44,6 +67,29 @@ export default function NewSkillPage() {
   };
 
   const onSubmit = async () => {
+    if (contributeTrick) {
+      if (!provider.trim()) {
+        alert("제공자명을 입력해주세요.");
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const uploaded = videoFile ? await uploadVideo(videoFile, setUploadPct) : null;
+        await addVideoContribution({
+          trickId: contributeTrick.id,
+          categoryId: contributeTrick.categoryId,
+          titleKr: contributeTrick.titleKr,
+          titleEn: contributeTrick.titleEn,
+          provider: provider.trim(),
+          videoUrl: uploaded ?? videoUrl,
+        });
+        navigateWithFade(() => router.push(`/skill/${contributeTrick.id}`), 200);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     if (!titleKr.trim() || !provider.trim()) {
       alert("제목과 제공자명을 입력해주세요.");
       return;
@@ -51,10 +97,8 @@ export default function NewSkillPage() {
     setSubmitting(true);
     try {
       // Cloudinary 업로드 시도 — 실패 시 로컬 미리보기 URL로 폴백
-      const uploaded = videoFile
-        ? await uploadVideo(videoFile, setUploadPct)
-        : null;
-      await createSkill({
+      const uploaded = videoFile ? await uploadVideo(videoFile, setUploadPct) : null;
+      const result = await createTrickContribution({
         categoryId,
         titleKr: titleKr.trim(),
         titleEn: titleEn.trim(),
@@ -63,7 +107,7 @@ export default function NewSkillPage() {
         tip: tip.trim(),
         videoUrl: uploaded ?? videoUrl,
       });
-      navigateWithFade(() => router.push(`/dictionary/${categoryId}`), 200);
+      navigateWithFade(() => router.push(`/skill/${result.trickId}`), 200);
     } finally {
       setSubmitting(false);
     }
@@ -72,14 +116,17 @@ export default function NewSkillPage() {
   return (
     <div className={styles.page}>
       <ScreenHeader>
-        <span className={styles.title}>스킬 추가하기</span>
+        <span className={styles.title}>
+          {contributeTrick ? "영상 기여하기" : "스킬 추가하기"}
+        </span>
       </ScreenHeader>
 
       <div className={styles.form}>
-        {/* 카테고리 선택 — 탭하면 바텀시트 피커 */}
+        {/* 카테고리 선택 — 탭하면 바텀시트 피커 (기여 모드에선 고정) */}
         <button
           type="button"
           className={styles.field}
+          disabled={!!contributeTrick}
           onClick={() => setPickerOpen(true)}
           aria-label="카테고리 선택"
         >
@@ -90,12 +137,14 @@ export default function NewSkillPage() {
           className={styles.field}
           placeholder="제목을 입력해주세요"
           value={titleKr}
+          disabled={!!contributeTrick}
           onChange={(e) => setTitleKr(e.target.value)}
         />
         <input
           className={styles.field}
           placeholder="영문제목을 입력해주세요"
           value={titleEn}
+          disabled={!!contributeTrick}
           onChange={(e) => setTitleEn(e.target.value)}
         />
         <input
@@ -104,6 +153,11 @@ export default function NewSkillPage() {
           value={provider}
           onChange={(e) => setProvider(e.target.value)}
         />
+        {contributeTrick && (
+          <p className={styles.contribHint}>
+            이미 등록된 트릭이에요 — 내 영상만 추가됩니다
+          </p>
+        )}
 
         {/* 튜토리얼 영상 업로드 */}
         <div className={styles.upload} onClick={() => fileInputRef.current?.click()}>
@@ -124,33 +178,37 @@ export default function NewSkillPage() {
           />
         </div>
 
-        {/* 스킬 설명 */}
-        <div className={styles.textareaWrap}>
-          <textarea
-            className={`${styles.textarea} ${styles.description}`}
-            placeholder="스킬 설명을 입력해주세요"
-            maxLength={MAX_TEXT}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <span className={styles.counter}>
-            {description.length}/{MAX_TEXT}
-          </span>
-        </div>
+        {/* 스킬 설명 — 최초 등록자만 작성 */}
+        {!contributeTrick && (
+          <div className={styles.textareaWrap}>
+            <textarea
+              className={`${styles.textarea} ${styles.description}`}
+              placeholder="스킬 설명을 입력해주세요"
+              maxLength={MAX_TEXT}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+            <span className={styles.counter}>
+              {description.length}/{MAX_TEXT}
+            </span>
+          </div>
+        )}
 
-        {/* 스킬 팁 */}
-        <div className={styles.textareaWrap}>
-          <textarea
-            className={`${styles.textarea} ${styles.tip}`}
-            placeholder="스킬 팁을 전수해주세요"
-            maxLength={MAX_TEXT}
-            value={tip}
-            onChange={(e) => setTip(e.target.value)}
-          />
-          <span className={styles.counter}>
-            {tip.length}/{MAX_TEXT}
-          </span>
-        </div>
+        {/* 스킬 팁 — 최초 등록자만 작성 */}
+        {!contributeTrick && (
+          <div className={styles.textareaWrap}>
+            <textarea
+              className={`${styles.textarea} ${styles.tip}`}
+              placeholder="스킬 팁을 전수해주세요"
+              maxLength={MAX_TEXT}
+              value={tip}
+              onChange={(e) => setTip(e.target.value)}
+            />
+            <span className={styles.counter}>
+              {tip.length}/{MAX_TEXT}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className={styles.actions}>

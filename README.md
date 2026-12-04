@@ -25,11 +25,15 @@
 
 ## 데이터
 
-- Firestore 컬렉션: `skills` (문서 필드: `category`, `titleKr`, `titleEn`, `provider`, `description`, `tip`, `videoUrl`, `createdAt`)
-- 데모용 보안 규칙: [`firestore.rules`](./firestore.rules) — Firebase Console에 붙여넣어 배포하세요.
+- Firestore 컬렉션 2개:
+  - **`skills`** — 트릭 메타 (`category`, `titleKr`, `titleEn`, `provider`=최초 기여자, `description`, `tip`, `createdAt`)
+  - **`videos`** — 트릭에 기여된 영상 (`trickId`, `category`, `titleKr`, `titleEn`, `provider`=영상 기여자, `videoUrl`, `createdAt`)
+- 한 트릭에 여러 명이 영상을 기여할 수 있고, 설명·팁은 최초 기여자의 것이 유지됩니다.
+- 같은 카테고리에 같은 이름으로 추가하면 자동으로 기여 영상으로 등록됩니다.
+- 데모용 보안 규칙: [`firestore.rules`](./firestore.rules) — Firebase Console에 붙여넣어 배포하세요 (skills + videos 모두 포함).
 - 초기화 설정은 `.env`의 `NEXT_PUBLIC_FIREBASE_*` 값을 사용합니다.
 - Firestore가 비어 있으면 홈/사전에 빈 상태가 표시됩니다 (실데이터 전용, 목업 없음).
-- 폼에서 추가한 스킬은 세션 캐시에 즉시 반영됩니다.
+- 폼에서 추가한 스킬/기여는 세션 캐시에 즉시 반영됩니다.
 
 ## 영상 업로드 (Cloudinary)
 

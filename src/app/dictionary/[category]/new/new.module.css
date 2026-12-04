@@ -40,6 +40,22 @@
   font-weight: 500;
 }
 
+/* 기여 모드에서 고정된 필드 */
+.field:disabled {
+  cursor: default;
+  color: #000000;
+  -webkit-text-fill-color: #000000;
+  opacity: 1;
+}
+
+.contribHint {
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--gray);
+  padding: 0 4px;
+  margin-top: -4px;
+}
+
 /* 영상 업로드 */
 .upload {
   height: 443px;

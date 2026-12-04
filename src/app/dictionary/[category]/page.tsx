@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getCategory } from "@/lib/categories";
-import { listSkills, type Skill } from "@/lib/skills";
+import { listTricksByCategory, type Trick } from "@/lib/tricks";
 import PillButton from "@/components/PillButton";
 import ScreenHeader from "@/components/ScreenHeader";
 import SkillCard from "@/components/SkillCard";
@@ -13,13 +13,13 @@ import styles from "./list.module.css";
 export default function TrickListPage() {
   const params = useParams<{ category: string }>();
   const category = getCategory(params?.category);
-  const [skills, setSkills] = useState<Skill[]>([]);
+  const [tricks, setTricks] = useState<Trick[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!category) return;
-    listSkills(category.id).then((rows) => {
-      setSkills(rows);
+    listTricksByCategory(category.id).then((rows) => {
+      setTricks(rows);
       setLoaded(true);
     });
   }, [category]);
@@ -39,10 +39,10 @@ export default function TrickListPage() {
       </ScreenHeader>
 
       <div className={styles.list}>
-        {skills.map((skill) => (
-          <SkillCard key={skill.id} skill={skill} level={category.level} />
+        {tricks.map((trick) => (
+          <SkillCard key={trick.id} trick={trick} level={category.level} />
         ))}
-        {loaded && skills.length === 0 && (
+        {loaded && tricks.length === 0 && (
           <p className={styles.empty}>아직 등록된 스킬이 없어요</p>
         )}
       </div>
